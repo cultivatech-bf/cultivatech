@@ -1,1595 +1,443 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CultivaTech - L'Agriculture Numérique du Burkina Faso</title>
-  <meta name="description" content="CultivaTech : 18 modules intégrés, utilisables au champ sans réseau. La plateforme agro-numérique dédiée aux agriculteurs du Burkina Faso." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,700;0,800;0,900;1,700&family=Nunito+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    /* ── RESET & VARIABLES ─────────────────────────────────────────── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --dk:   #0D0E22;
-      --dk2:  #141731;
-      --g1:   #2B3A8F;
-      --g2:   #3ECA7A;
-      --gold: #FDCB6E;
-      --gold2:#D4A030;
-      --lt:   #F4F6FF;
-      --lt2:  #E0E6FF;
-      --white:#FFFFFF;
-      --muted:#5A5E8A;
-      --font-display: 'Raleway', sans-serif;
-      --font-body:    'Nunito Sans', sans-serif;
-      --font-mono:    'Nunito Sans', sans-serif;
-    }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: var(--font-body);
-      background: var(--dk);
-      color: var(--white);
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-    ::selection { background: var(--g1); color: var(--white); }
-    img { max-width: 100%; display: block; }
-    a { text-decoration: none; color: inherit; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CultivaTech - Une application dédiée aux producteurs africains</title>
+<meta name="description" content="Tracez votre champ, estimez votre sol, suivez vos cultures et vendez votre récolte. Une application Android dédiée aux producteurs africains, en commençant par le Burkina Faso, et des tableaux de bord pour les organisations qui les accompagnent.">
+<link rel="canonical" href="https://cultivatech.africa/">
+<link rel="icon" type="image/png" href="assets/icone-64.png">
+<link rel="apple-touch-icon" href="assets/icone-180.png">
+<meta name="theme-color" content="#0C1A10">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://cultivatech.africa/">
+<meta property="og:title" content="CultivaTech - Une application dédiée aux producteurs africains">
+<meta property="og:description" content="Tracez votre champ, estimez votre sol, suivez vos cultures et vendez votre récolte.">
+<meta property="og:image" content="https://cultivatech.africa/assets/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Charte : DESIGN_SYSTEM.md. Le contour de parcelle est la signature.
+   Une seule couleur d'accent (lime), aucune ombre, aucun emoji, pas d'italique. */
+:root{
+  --nuit:#0C1A10;--foret:#123321;--lime:#B6F05C;--creme:#F6F5F0;--blanc:#fff;
+  --encre:#0E1511;--gris:#55635A;--gris-nuit:#A9BBAE;--trait:#DFE3DA;
+  --marge:clamp(20px,5vw,72px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.6;color:var(--encre);background:var(--creme);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3{font-weight:700;line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+h2{font-size:clamp(32px,4.6vw,56px)}
+h3{font-size:clamp(22px,2.2vw,27px);line-height:1.2;letter-spacing:-.02em}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px;border-radius:6px}
+.clair :focus-visible{outline-color:var(--foret)}
+.large{max-width:1280px;margin:0 auto;padding:0 var(--marge)}
+.sauter{position:absolute;left:-9999px}
+.sauter:focus{left:12px;top:12px;z-index:20;background:var(--lime);color:var(--nuit);padding:12px 18px}
 
-    /* ── NAV ────────────────────────────────────────────────────────── */
-    nav {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 1rem 4vw;
-      background: rgba(13,14,34,0.92);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      box-shadow: 0 2px 20px rgba(0,0,0,0.2);
-      transition: background 0.3s;
-    }
-    .nav-logo {
-      font-family: var(--font-display);
-      font-size: 1.4rem; font-weight: 900;
-      color: var(--white);
-      letter-spacing: -0.01em;
-    }
-    .nav-logo span { color: var(--gold); }
-    .nav-links { display: flex; gap: 2rem; align-items: center; }
-    .nav-links a {
-      font-size: 0.87rem; font-weight: 600;
-      color: rgba(255,255,255,0.65);
-      letter-spacing: 0.01em; text-transform: none;
-      transition: color 0.2s;
-    }
-    .nav-links a:hover { color: var(--white); }
-    .nav-cta {
-      background: var(--gold); color: var(--dk) !important;
-      padding: 0.55rem 1.5rem;
-      font-size: 0.85rem !important;
-      font-weight: 700 !important;
-      letter-spacing: 0.01em;
-      border-radius: 50px;
-      transition: background 0.2s, transform 0.15s !important;
-    }
-    .nav-cta:hover { background: var(--gold2) !important; transform: translateY(-1px); }
+/* En-tête */
+.tete{position:sticky;top:0;z-index:10;background:var(--nuit);color:#fff}
+.tete .large{display:flex;align-items:center;gap:28px;min-height:68px}
+.marque{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.02em;text-decoration:none;margin-right:auto}
+.marque img{width:34px;height:34px;object-fit:contain}
+.tete nav{display:flex;gap:28px}
+.tete nav a{text-decoration:none;font-size:15px;color:var(--gris-nuit);padding:12px 0}
+.tete nav a:hover{color:#fff}
 
-    /* ── HERO ───────────────────────────────────────────────────────── */
-    #hero {
-      position: relative; min-height: 100vh;
-      display: flex; flex-direction: column;
-      align-items: flex-start; justify-content: center;
-      padding: 0 8vw;
-      overflow: hidden;
-    }
-    /* Photo terrain agritech en fond du hero.
-       Déposez assets/hero.jpg (ou .png) dans le dépôt. Les deux extensions sont
-       tentées, puis un dégradé de repli : le hero reste présentable même sans photo. */
-    #heroPhoto {
-      position: absolute; inset: 0;
-      background-image:
-        url('assets/hero.jpg'),
-        url('assets/hero.png'),
-        linear-gradient(135deg, #142A1C 0%, #0D0E22 55%, #1B2350 100%);
-      background-size: cover;
-      background-position: center 30%;
-      z-index: 0;
-      transform: scale(1.04);
-      animation: heroZoom 18s ease-in-out infinite alternate;
-    }
-    /* Voile dégradé pour la lisibilité du texte + ancrage vert agritech */
-    #heroPhoto::after {
-      content: ''; position: absolute; inset: 0;
-      background:
-        linear-gradient(105deg, rgba(13,14,34,0.92) 0%, rgba(13,14,34,0.72) 42%, rgba(13,14,34,0.28) 100%),
-        linear-gradient(to top, rgba(9,20,12,0.85) 0%, transparent 40%),
-        radial-gradient(ellipse 70% 60% at 20% 40%, rgba(62,202,122,0.16) 0%, transparent 70%);
-    }
-    @keyframes heroZoom { from { transform: scale(1.04); } to { transform: scale(1.12); } }
-    #heroCanvas {
-      position: absolute; inset: 0;
-      width: 100%; height: 100%;
-      z-index: 1; opacity: 0.35; mix-blend-mode: screen;
-      pointer-events: none;
-    }
-    .hero-content { position: relative; z-index: 2; max-width: 780px; }
-    .hero-tag {
-      display: inline-flex; align-items: center;
-      font-family: var(--font-body);
-      font-size: 0.76rem; font-weight: 700;
-      color: rgba(255,255,255,0.88); letter-spacing: 0.03em; text-transform: none;
-      margin-bottom: 2rem;
-      padding: 0.45rem 1.1rem;
-      background: rgba(253,203,110,0.18);
-      border: 1px solid rgba(253,203,110,0.42);
-      border-radius: 50px;
-    }
-    .hero-content h1 {
-      font-family: var(--font-display);
-      font-size: clamp(3rem, 7vw, 6.5rem);
-      font-weight: 900; line-height: 1.02;
-      letter-spacing: -0.03em;
-      color: var(--white);
-      margin-bottom: 1.8rem;
-    }
-    .hero-content h1 em {
-      font-style: italic; color: var(--gold);
-    }
-    .hero-sub {
-      font-size: clamp(1rem, 1.6vw, 1.18rem);
-      color: rgba(255,255,255,0.65);
-      font-weight: 400; line-height: 1.78;
-      max-width: 520px; margin-bottom: 2.8rem;
-    }
-    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
-    .btn-primary {
-      display: inline-block;
-      background: var(--gold); color: var(--dk);
-      padding: 0.95rem 2.3rem;
-      font-weight: 700; font-size: 0.92rem;
-      letter-spacing: 0.02em;
-      border-radius: 50px;
-      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
-    }
-    .btn-primary:hover {
-      background: var(--gold2);
-      transform: translateY(-2px);
-      box-shadow: 0 10px 28px rgba(253,203,110,0.35);
-    }
-    .btn-secondary {
-      display: inline-block;
-      border: 2px solid rgba(255,255,255,0.38);
-      color: var(--white);
-      padding: 0.95rem 2.3rem;
-      font-weight: 600; font-size: 0.92rem;
-      letter-spacing: 0.02em;
-      border-radius: 50px;
-      transition: border-color 0.2s, background 0.2s;
-    }
-    .btn-secondary:hover { border-color: var(--white); background: rgba(255,255,255,0.07); }
-    .hero-scroll {
-      position: absolute; bottom: 2.5rem; left: 50%;
-      transform: translateX(-50%);
-      z-index: 2;
-      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
-    }
-    .hero-scroll span {
-      font-family: var(--font-body); font-size: 0.62rem;
-      color: rgba(255,255,255,0.35); letter-spacing: 0.1em; text-transform: uppercase;
-    }
-    .scroll-line {
-      width: 1px; height: 48px;
-      background: linear-gradient(to bottom, rgba(253,203,110,0.7), transparent);
-      animation: scrollPulse 2s ease-in-out infinite;
-    }
-    @keyframes scrollPulse {
-      0%,100% { opacity: 0.3; transform: scaleY(1); }
-      50% { opacity: 1; transform: scaleY(1.2); }
-    }
+.bouton{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border-radius:999px;background:var(--lime);color:var(--nuit);font-weight:700;font-size:16px;line-height:1.25;text-align:center;text-decoration:none;border:2px solid var(--lime);transition:background .15s,border-color .15s}
+.bouton:hover{background:#C8F780;border-color:#C8F780}
+.bouton.creux{background:transparent;color:#fff;border-color:#4C6353}
+.bouton.creux:hover{border-color:#fff}
+.bouton.sombre{background:var(--foret);border-color:var(--foret);color:#fff}
+.bouton.sombre:hover{background:var(--nuit);border-color:var(--nuit)}
+.bouton.petit{min-height:44px;padding:8px 20px;font-size:15px}
+.rangee{display:flex;flex-wrap:wrap;gap:12px}
 
-    /* ── STATS BAR ──────────────────────────────────────────────────── */
-    .stats-bar {
-      background: var(--white);
-      border-top: none;
-      border-bottom: none;
-      box-shadow: 0 4px 30px rgba(0,0,0,0.08);
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 2.4rem 6vw;
-    }
-    .stat-item {
-      display: flex; flex-direction: column; align-items: center;
-      gap: 0.4rem;
-      padding: 1rem;
-      border-right: 1px solid rgba(0,0,0,0.07);
-    }
-    .stat-item:last-child { border-right: none; }
-    .stat-num {
-      font-family: var(--font-display);
-      font-size: clamp(2.2rem, 4vw, 3.5rem);
-      font-weight: 900;
-      color: var(--g1);
-      letter-spacing: -0.03em;
-    }
-    .stat-label {
-      font-size: 0.72rem; font-weight: 700;
-      color: var(--muted);
-      letter-spacing: 0.06em; text-transform: uppercase;
-      text-align: center;
-    }
+/* Accueil : la photo est decoupee comme une parcelle tracee */
+.accueil{background:var(--nuit);color:#fff;overflow:hidden}
+.accueil .large{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,64px);align-items:center;padding-top:clamp(36px,5vw,72px);padding-bottom:clamp(48px,6vw,88px)}
+h1{font-size:clamp(40px,5.3vw,72px)}
+.accueil .intro{color:var(--gris-nuit);font-size:clamp(17px,1.4vw,19px);margin:22px 0 32px;max-width:33em}
+.parcelle{position:relative;margin:0}
+.parcelle .forme{clip-path:polygon(3% 7%,46% 1%,97% 9%,99% 60%,92% 97%,38% 99%,1% 90%)}
+.parcelle img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.parcelle svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.parcelle polygon{fill:none;stroke:var(--lime);stroke-width:3;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.parcelle i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--nuit);border:3px solid var(--lime)}
+.parcelle figcaption{margin-top:16px;font-size:14px;color:var(--gris-nuit)}
 
-    /* ── SECTIONS BASE ──────────────────────────────────────────────── */
-    .section-dark { background: var(--dk); color: var(--white); }
-    .section-mid  { background: var(--dk2); color: var(--white); }
-    .section-light { background: var(--lt); color: var(--dk); }
+/* Chiffres */
+.chiffres{background:var(--foret);color:#fff}
+.chiffres .large{padding-top:34px;padding-bottom:34px}
+.chiffres dl{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.chiffres div div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.chiffres dd{font-size:clamp(38px,4.6vw,60px);font-weight:700;letter-spacing:-.04em;line-height:1;color:var(--lime);font-variant-numeric:tabular-nums}
+.chiffres dt{font-size:15px;color:#CFDCD2;margin-top:8px;line-height:1.35}
+.chiffres p{margin-top:22px;font-size:14px;color:var(--gris-nuit)}
 
-    section.padded { padding: 7rem 8vw; }
+section{padding:clamp(64px,8vw,120px) 0}
+.chapeau{max-width:44em;color:var(--gris);font-size:18px;margin-top:18px}
 
-    .section-tag {
-      font-family: var(--font-body);
-      font-size: 0.68rem; font-weight: 800;
-      letter-spacing: 0.1em; text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 1.2rem;
-      display: block;
-    }
-    .section-tag.dark-tag { color: var(--g1); }
-    h2.section-title {
-      font-family: var(--font-display);
-      font-size: clamp(2.2rem, 4.5vw, 3.8rem);
-      font-weight: 900; line-height: 1.08;
-      letter-spacing: -0.03em;
-      margin-bottom: 1.4rem;
-    }
-    .section-intro {
-      font-size: 1.05rem; font-weight: 400;
-      line-height: 1.82; color: rgba(255,255,255,0.62);
-      max-width: 600px; margin-bottom: 4rem;
-    }
-    .section-intro.on-light { color: #2F3678; opacity: 1; }
+/* Innovations */
+.innov{padding-bottom:0}
+.phare{margin-top:clamp(40px,5vw,72px);background:var(--foret);color:#fff;border-radius:26px;overflow:hidden;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);align-items:center}
+.phare>div{padding:clamp(28px,4.4vw,68px)}
+.phare h3{font-size:clamp(28px,3.3vw,42px);line-height:1.1;letter-spacing:-.03em}
+.phare p{color:#CFDCD2;margin-top:16px;max-width:32em}
+.phare figure{position:relative;align-self:stretch;min-height:100%}
+.phare figure img{width:100%;height:100%;object-fit:cover}
+.phare figcaption{position:absolute;right:12px;top:12px;background:var(--nuit);color:#fff;font-size:12px;line-height:1.4;padding:5px 11px;border-radius:999px}
+.innov .petite{margin-top:16px;font-size:14px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,64px);margin-top:clamp(56px,7vw,96px)}
+.trio p{color:var(--gris);margin-top:12px}
+.preparation{margin-top:48px;padding-top:24px;border-top:1px solid var(--trait);color:var(--gris)}
 
-    /* ── APP OVERVIEW ───────────────────────────────────────────────── */
-    #app .app-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5rem;
-      align-items: center;
-    }
-    .app-text h2 { color: var(--dk); }
-    .app-pillars {
-      display: flex; flex-direction: column; gap: 1rem;
-      margin-top: 2.5rem;
-    }
-    .pillar {
-      display: flex; align-items: flex-start; gap: 1rem;
-      padding: 1.2rem 1.4rem;
-      background: var(--white);
-      border-radius: 10px;
-      box-shadow: 0 2px 14px rgba(0,0,0,0.07);
-      border-left: none;
-    }
-    .pillar-icon {
-      font-size: 1.4rem; flex-shrink: 0; margin-top: 0.1rem;
-    }
-    .pillar-title {
-      font-weight: 700; font-size: 0.92rem;
-      color: var(--dk); margin-bottom: 0.25rem;
-    }
-    .pillar-desc {
-      font-size: 0.82rem; color: var(--muted); line-height: 1.6;
-    }
-    .app-visual {
-      background: var(--dk);
-      padding: 2.5rem;
-      position: relative;
-      overflow: hidden;
-      border-radius: 16px;
-      box-shadow: 0 24px 60px rgba(13,14,34,0.22);
-    }
-    .app-visual::before {
-      content: '';
-      position: absolute; inset: 0;
-      background: repeating-linear-gradient(
-        45deg,
-        transparent,
-        transparent 20px,
-        rgba(43,58,143,0.08) 20px,
-        rgba(43,58,143,0.08) 21px
-      );
-      border-radius: 16px;
-    }
-    .app-mockup {
-      position: relative; z-index: 1;
-      border: 1px solid rgba(253,203,110,0.25);
-      padding: 1.5rem;
-      border-radius: 8px;
-    }
-    .mockup-header {
-      display: flex; align-items: center; gap: 0.6rem;
-      margin-bottom: 1.2rem;
-      padding-bottom: 0.8rem;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-    }
-    .mockup-dot { width: 8px; height: 8px; border-radius: 50%; }
-    .dot-r { background: #FF5F57; }
-    .dot-y { background: #FFBD2E; }
-    .dot-g { background: #28C840; }
-    .mockup-title { font-family: var(--font-body); font-size: 0.7rem; color: rgba(255,255,255,0.4); margin-left: auto; font-weight: 600; }
-    .mockup-row {
-      display: flex; align-items: center; gap: 0.8rem;
-      padding: 0.5rem 0;
-      border-bottom: 1px solid rgba(255,255,255,0.05);
-    }
-    .mockup-row:last-child { border-bottom: none; }
-    .mockup-row-icon { font-size: 0.9rem; width: 20px; text-align: center; }
-    .mockup-row-text { font-size: 0.75rem; color: rgba(255,255,255,0.75); font-weight: 400; }
-    .mockup-row-badge {
-      margin-left: auto;
-      font-family: var(--font-body); font-size: 0.58rem;
-      color: var(--gold); padding: 0.15rem 0.5rem;
-      border: 1px solid rgba(253,203,110,0.4);
-      border-radius: 50px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-    }
+/* Producteurs */
+.etape{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,96px);align-items:center;margin-top:clamp(48px,6vw,88px)}
+.etape:nth-of-type(even)>.vue{order:2}
+.etape p{color:var(--gris);margin-top:14px;max-width:34em}
+.vue{background:#DCEDDD;border-radius:26px;padding:36px 24px 0;display:flex;justify-content:center;overflow:hidden;height:clamp(380px,42vw,520px)}
+.vue img{width:min(290px,78%);height:auto;align-self:flex-start;border-radius:26px 26px 0 0;border:8px solid var(--nuit);border-bottom:0}
+.vue.photo{padding:0}
+.vue.photo img{width:100%;height:100%;object-fit:cover;border:0;border-radius:0}
 
-    /* ── MODULES ────────────────────────────────────────────────────── */
-    #modules { background: var(--dk); }
-    .modules-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 1rem;
-      background: transparent;
-      border: none;
-    }
-    .module-card {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.09);
-      border-radius: 10px;
-      padding: 1.6rem 1.2rem;
-      display: flex; flex-direction: column; gap: 0.6rem;
-      transition: background 0.25s, transform 0.2s;
-      cursor: default;
-    }
-    .module-card:hover { background: rgba(255,255,255,0.08); transform: translateY(-2px); }
-    .module-cat {
-      font-family: var(--font-body); font-size: 0.6rem;
-      letter-spacing: 0.08em; text-transform: uppercase;
-      font-weight: 800;
-    }
-    .module-num {
-      font-family: var(--font-display); font-size: 1.8rem;
-      font-weight: 900; color: rgba(255,255,255,0.07);
-      letter-spacing: -0.04em; line-height: 1;
-    }
-    .module-name {
-      font-size: 0.82rem; font-weight: 700;
-      color: var(--white); line-height: 1.35;
-    }
-    .module-desc {
-      font-size: 0.72rem; color: rgba(255,255,255,0.4);
-      line-height: 1.5;
-    }
-    /* category colors */
-    .cat-ag  { color: #6EC97C; }
-    .cat-tech { color: #64B5F6; }
-    .cat-com { color: var(--gold); }
-    .cat-form { color: #CE93D8; }
-    .cat-gest { color: #80CBC4; }
-    .modules-legend {
-      display: flex; gap: 2rem; flex-wrap: wrap;
-      margin-top: 2rem; padding-top: 1.5rem;
-      border-top: 1px solid rgba(255,255,255,0.08);
-    }
-    .legend-item {
-      display: flex; align-items: center; gap: 0.5rem;
-      font-size: 0.72rem; color: rgba(255,255,255,0.5);
-      font-weight: 600;
-    }
-    .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+.reseau{margin-top:clamp(64px,8vw,110px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:26px;overflow:hidden}
+.reseau>div{padding:clamp(28px,3.6vw,48px)}
+.reseau .sans{background:var(--nuit);color:#fff}
+.reseau .avec{background:#fff}
+.reseau ul{list-style:none;margin-top:20px}
+.reseau li{padding:12px 0;border-top:1px solid var(--trait)}
+.reseau .sans li{border-color:#2B4433}
 
-    /* ── DASHBOARDS ─────────────────────────────────────────────────── */
-    #dashboards { background: #ECEEFF; }
-    .dashboards-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1.5rem;
-    }
-    .dashboard-card {
-      background: var(--white);
-      padding: 2rem;
-      border-radius: 12px;
-      border: 1px solid rgba(0,0,0,0.06);
-      border-top: none;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
-      transition: transform 0.2s, box-shadow 0.2s;
-      position: relative;
-      overflow: hidden;
-    }
-    .dashboard-card::before {
-      content: '';
-      position: absolute; top: 0; left: 0; right: 0;
-      height: 4px;
-      background: var(--g1);
-      border-radius: 12px 12px 0 0;
-    }
-    .dashboard-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.1); }
-    .dashboard-card.gold-border::before { background: var(--gold); }
-    .db-header {
-      display: flex; align-items: center; gap: 0.8rem;
-      margin-bottom: 1.2rem;
-    }
-    .db-icon { font-size: 1.5rem; }
-    .db-title { font-weight: 800; font-size: 1rem; color: var(--dk); }
-    .db-subtitle { font-size: 0.73rem; color: var(--muted); font-family: var(--font-body); font-weight: 600; }
-    .db-features { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
-    .db-features li {
-      font-size: 0.83rem; color: #1A256E;
-      padding-left: 1rem; position: relative;
-    }
-    .db-features li::before {
-      content: '→'; position: absolute; left: 0;
-      color: var(--g1); font-size: 0.7rem;
-    }
-    .dashboard-card.gold-border .db-features li::before { color: var(--gold2); }
+/* Organisations */
+.orgs{background:var(--nuit);color:#fff}
+.orgs .chapeau{color:var(--gris-nuit)}
+.ligne{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr) auto;gap:20px 40px;align-items:start;padding:32px 0;border-top:1px solid #2B4433}
+.ligne:first-child{margin-top:48px}
+.ligne p{color:var(--gris-nuit)}
+.ligne a{font-size:15px;color:var(--lime);padding:9px 0;white-space:nowrap;text-underline-offset:4px}
+.accord{margin-top:40px;background:var(--foret);border-radius:26px;padding:clamp(28px,4vw,52px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px}
+.accord p{color:#CFDCD2}
+.accord p+p{margin-top:14px}
+.demo{margin-top:40px;align-items:center}
 
-    /* ── IMPACT ─────────────────────────────────────────────────────── */
-    #impact { background: var(--dk2); }
-    .impact-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 2rem;
-    }
-    .impact-card {
-      padding: 2.5rem 1.8rem;
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 14px;
-      position: relative;
-      overflow: hidden;
-      background: rgba(255,255,255,0.03);
-      transition: transform 0.2s, background 0.2s;
-    }
-    .impact-card:hover { background: rgba(255,255,255,0.06); transform: translateY(-2px); }
-    .impact-card::before {
-      content: '';
-      position: absolute; top: 0; left: 0; right: 0;
-      height: 3px;
-      border-radius: 14px 14px 0 0;
-    }
-    .impact-card.ag::before  { background: var(--g2); }
-    .impact-card.et::before  { background: #CE93D8; }
-    .impact-card.bo::before  { background: var(--gold); }
-    .impact-icon { font-size: 2rem; margin-bottom: 1rem; }
-    .impact-title {
-      font-family: var(--font-display);
-      font-size: 1.3rem; font-weight: 700;
-      color: var(--white); margin-bottom: 0.8rem;
-      letter-spacing: -0.02em;
-    }
-    .impact-list { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
-    .impact-list li {
-      font-size: 0.82rem; color: rgba(255,255,255,0.65);
-      padding-left: 1rem; position: relative; line-height: 1.5;
-    }
-    .impact-list li::before {
-      content: '•'; position: absolute; left: 0;
-      color: var(--gold); font-size: 0.6rem; top: 0.2rem;
-    }
-    .impact-badge {
-      display: inline-block; margin-top: 1.5rem;
-      font-family: var(--font-body); font-size: 0.62rem;
-      color: var(--gold); letter-spacing: 0.08em;
-      font-weight: 800;
-      padding: 0.3rem 0.7rem;
-      border: 1px solid rgba(253,203,110,0.35);
-      border-radius: 50px;
-    }
+/* Qui sommes-nous */
+.nous .deux{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,6vw,88px);align-items:center}
+.nous img{border-radius:26px;width:100%;aspect-ratio:4/3;object-fit:cover}
+.nous p{color:var(--gris);margin-top:18px}
+.nous ul{list-style:none;margin-top:28px}
+.nous li{padding:16px 0;border-top:1px solid var(--trait)}
+.nous li b{display:block}
+.nous li span{color:var(--gris)}
 
-    /* ── INNOVATIONS ────────────────────────────────────────────────── */
-    #innovations { background: var(--white); }
-    .innovations-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.5rem;
-      background: transparent;
-    }
-    .innov-card {
-      background: var(--white);
-      padding: 2rem 1.8rem;
-      border-radius: 12px;
-      border: 1px solid rgba(0,0,0,0.07);
-      box-shadow: 0 2px 16px rgba(0,0,0,0.05);
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .innov-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
-    .innov-num {
-      font-family: var(--font-display);
-      font-size: 3rem; font-weight: 900;
-      color: var(--lt2); letter-spacing: -0.05em;
-      line-height: 1; margin-bottom: 1rem;
-    }
-    .innov-title { font-weight: 800; font-size: 0.95rem; color: var(--dk); margin-bottom: 0.6rem; }
-    .innov-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.65; }
-    .innov-tag {
-      display: inline-block; margin-top: 1rem;
-      font-family: var(--font-body); font-size: 0.62rem;
-      background: var(--lt2); color: var(--g1);
-      padding: 0.3rem 0.7rem;
-      border-radius: 50px;
-      font-weight: 700; letter-spacing: 0.04em;
-    }
+/* Installer */
+.installer{background:var(--lime);color:var(--nuit)}
+.installer .deux{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px clamp(32px,6vw,88px)}
+.installer ol{padding-left:1.3em}
+.installer li{padding:8px 0 8px 6px}
+.installer li::marker{font-weight:700}
+.installer .note{margin-top:20px;font-size:15px;color:#24402C}
+.installer .rangee{margin-top:30px}
+.installer .bouton.creux{color:var(--nuit);border-color:var(--foret)}
+.installer .bouton.creux:hover{background:#C8F780}
 
-    /* ── VISION ─────────────────────────────────────────────────────── */
-    #vision { background: var(--dk); }
-    .vision-split {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5rem;
-      align-items: center;
-    }
-    .vision-text h2 { color: var(--white); }
-    .vision-quote {
-      font-family: var(--font-display);
-      font-size: clamp(1.15rem, 2vw, 1.65rem);
-      font-style: italic; font-weight: 700;
-      color: var(--gold); line-height: 1.55;
-      margin: 2rem 0;
-      padding-left: 1.5rem;
-      border-left: 3px solid var(--gold);
-    }
-    .vision-body {
-      font-size: 0.92rem; color: rgba(255,255,255,0.6);
-      line-height: 1.88;
-    }
-    .vision-pillars {
-      display: flex; flex-direction: column; gap: 0.75rem;
-    }
-    .vpillar {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 10px;
-      padding: 1.3rem 1.5rem;
-      display: flex; gap: 1.2rem; align-items: flex-start;
-      transition: background 0.2s, transform 0.2s;
-    }
-    .vpillar:hover { background: rgba(255,255,255,0.07); transform: translateX(4px); }
-    .vpillar-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 0.1rem; }
-    .vpillar-title { font-weight: 700; font-size: 0.88rem; margin-bottom: 0.3rem; color: var(--white); }
-    .vpillar-desc { font-size: 0.78rem; color: rgba(255,255,255,0.45); line-height: 1.5; }
+footer{background:var(--nuit);color:var(--gris-nuit);font-size:15px;padding:44px 0}
+footer .large{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:center}
+footer .large>span{margin-right:auto}
+footer a{padding:10px 0;text-underline-offset:4px}
 
-    /* ── DOWNLOAD CTA ───────────────────────────────────────────────── */
-    #download {
-      background: var(--dk2);
-      border-top: none;
-      text-align: center;
-      padding: 7rem 8vw;
-    }
-    #download h2 { color: var(--white); margin: 1rem 0; }
-    .download-sub {
-      font-size: 1rem; color: rgba(255,255,255,0.55);
-      margin-bottom: 3rem; font-weight: 400;
-    }
-    .download-actions { display: flex; gap: 1.2rem; justify-content: center; flex-wrap: wrap; }
-    .btn-download {
-      display: inline-flex; align-items: center; gap: 0.7rem;
-      background: var(--gold); color: var(--dk);
-      padding: 1.1rem 2.5rem;
-      font-weight: 700; font-size: 0.95rem;
-      letter-spacing: 0.02em;
-      border-radius: 50px;
-      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
-    }
-    .btn-download:hover {
-      background: var(--gold2);
-      transform: translateY(-3px);
-      box-shadow: 0 10px 30px rgba(253,203,110,0.35);
-    }
-    .btn-whatsapp {
-      display: inline-flex; align-items: center; gap: 0.7rem;
-      border: 2px solid rgba(255,255,255,0.28);
-      color: var(--white); padding: 1.1rem 2.5rem;
-      font-weight: 600; font-size: 0.95rem;
-      border-radius: 50px;
-      transition: border-color 0.2s, background 0.2s;
-    }
-    .btn-whatsapp:hover { border-color: var(--white); background: rgba(255,255,255,0.06); }
-    .download-note {
-      margin-top: 2rem;
-      font-family: var(--font-body); font-size: 0.68rem;
-      color: rgba(255,255,255,0.32); letter-spacing: 0.05em;
-      font-weight: 600;
-    }
-
-    /* ── FOOTER ─────────────────────────────────────────────────────── */
-    footer {
-      background: var(--dk);
-      border-top: 1px solid rgba(255,255,255,0.06);
-      padding: 3rem 8vw;
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 1rem;
-    }
-    .footer-logo {
-      font-family: var(--font-display);
-      font-size: 1.2rem; font-weight: 900;
-      color: var(--white);
-    }
-    .footer-logo span { color: var(--gold); }
-    .footer-tagline {
-      font-size: 0.72rem; color: rgba(255,255,255,0.3);
-      font-family: var(--font-body); letter-spacing: 0.04em; font-weight: 600;
-    }
-    /* Adresse de contact institutionnelle. Elle est volontairement plus visible
-       que la tagline : un ministère ou un laboratoire n'écrit pas sur WhatsApp. */
-    .footer-contact {
-      font-size: 0.78rem; color: rgba(255,255,255,0.55);
-      font-family: var(--font-body); font-weight: 600;
-      margin-top: 0.5rem;
-    }
-    .footer-contact a { color: var(--gold); }
-    .footer-contact a:hover { text-decoration: underline; }
-    .footer-links { display: flex; gap: 2rem; }
-    .footer-links a {
-      font-size: 0.78rem; color: rgba(255,255,255,0.4);
-      transition: color 0.2s; font-weight: 600;
-    }
-    .footer-links a:hover { color: var(--white); }
-
-    /* ── REVEAL ANIMATION ───────────────────────────────────────────── */
-    .reveal {
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.65s cubic-bezier(0.33,1,0.68,1),
-                  transform 0.65s cubic-bezier(0.33,1,0.68,1);
-    }
-    .reveal.visible { opacity: 1; transform: translateY(0); }
-    .reveal-delay-1 { transition-delay: 0.1s; }
-    .reveal-delay-2 { transition-delay: 0.2s; }
-    .reveal-delay-3 { transition-delay: 0.3s; }
-    .reveal-delay-4 { transition-delay: 0.4s; }
-
-    /* ── EMPLACEMENTS PHOTO ──────────────────────────────────────────────
-       Chaque .photo affiche assets/<nom>.jpg si le fichier existe, sinon un
-       dégradé sobre avec le libellé de l'emplacement. On peut donc publier le
-       site avant d'avoir les photos, puis les déposer une par une.
-       Le nom du fichier attendu est indiqué par l'attribut data-file.        */
-    .photo {
-      position: relative; overflow: hidden;
-      border-radius: 14px;
-      background-color: #101331;
-      background-size: cover; background-position: center;
-      isolation: isolate;
-    }
-    .photo::before {
-      content: ''; position: absolute; inset: 0; z-index: -1;
-      background:
-        linear-gradient(140deg, rgba(43,58,143,0.55) 0%, rgba(13,14,34,0.9) 60%),
-        radial-gradient(ellipse 80% 70% at 25% 20%, rgba(62,202,122,0.28) 0%, transparent 70%);
-    }
-    /* Libellé de repli : masqué dès qu'une vraie photo couvre la tuile */
-    .photo::after {
-      content: attr(data-file);
-      position: absolute; left: 0; right: 0; bottom: 0;
-      padding: 0.55rem 0.8rem;
-      font-family: var(--font-body); font-size: 0.66rem; font-weight: 600;
-      letter-spacing: 0.04em;
-      color: rgba(255,255,255,0.42);
-      background: linear-gradient(to top, rgba(13,14,34,0.75), transparent);
-    }
-    .photo.has-image::after { content: none; }
-    .photo.has-image::before { content: none; }
-
-    /* ── BANDEAU TERRAIN ─────────────────────────────────────────────── */
-    .terrain-grid {
-      display: grid;
-      grid-template-columns: 1.6fr 1fr 1fr;
-      grid-template-rows: 210px 210px;
-      gap: 1rem;
-      margin-top: 3rem;
-    }
-    .terrain-grid .photo:nth-child(1) { grid-row: span 2; }
-    .terrain-cap {
-      position: absolute; left: 1rem; bottom: 1rem; z-index: 2;
-      max-width: 85%;
-      font-family: var(--font-body);
-      font-size: 0.82rem; font-weight: 700; color: var(--white);
-      text-shadow: 0 2px 12px rgba(0,0,0,0.85);
-    }
-    .terrain-cap small {
-      display: block; font-weight: 400; font-size: 0.72rem;
-      color: rgba(255,255,255,0.72); margin-top: 0.15rem;
-    }
-
-    /* ── CAPTURES D'ÉCRAN ────────────────────────────────────────────── */
-    .screens-row {
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      gap: 1.4rem; margin-top: 3rem;
-    }
-    .screen-frame {
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 24px; padding: 8px;
-      background: linear-gradient(160deg, rgba(255,255,255,0.09), rgba(255,255,255,0.02));
-      box-shadow: 0 18px 45px rgba(0,0,0,0.35);
-      transition: transform 0.35s ease;
-    }
-    .screen-frame:hover { transform: translateY(-6px); }
-    .screen-frame .photo { aspect-ratio: 9 / 19; border-radius: 17px; }
-    .screen-label {
-      display: block; text-align: center; margin-top: 0.8rem;
-      font-family: var(--font-body); font-size: 0.78rem; font-weight: 600;
-      color: rgba(255,255,255,0.62);
-    }
-    .section-light .screen-label { color: var(--muted); }
-    .section-light .screen-frame {
-      border-color: rgba(13,14,34,0.1);
-      background: linear-gradient(160deg, rgba(13,14,34,0.06), rgba(13,14,34,0.01));
-      box-shadow: 0 18px 40px rgba(13,14,34,0.12);
-    }
-
-    /* ── PHOTO DANS LA SECTION VISION ────────────────────────────────── */
-    .vision-photo { height: 260px; margin-bottom: 2rem; }
-
-    /* ── PREUVE / CRÉDIBILITÉ ────────────────────────────────────────── */
-    .proof-band {
-      display: flex; flex-wrap: wrap; gap: 0.7rem;
-      margin-top: 2.4rem;
-    }
-    .proof-chip {
-      display: inline-flex; align-items: center; gap: 0.5rem;
-      padding: 0.5rem 1rem;
-      font-family: var(--font-body); font-size: 0.8rem; font-weight: 700;
-      color: var(--dk);
-      background: rgba(253,203,110,0.9);
-      border-radius: 50px;
-    }
-    .proof-chip.ghost {
-      background: transparent; color: rgba(255,255,255,0.82);
-      border: 1px solid rgba(255,255,255,0.22);
-    }
-
-    /* ── RESPONSIVE ──────────────────────────────────────────────────── */
-    @media (max-width: 900px) {
-      .terrain-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 180px 180px 180px; }
-      .terrain-grid .photo:nth-child(1) { grid-row: span 1; grid-column: span 2; }
-      .screens-row { grid-template-columns: repeat(2, 1fr); }
-      .stats-bar { grid-template-columns: repeat(2, 1fr); }
-      .stat-item:nth-child(2) { border-right: none; }
-      #app .app-grid { grid-template-columns: 1fr; gap: 2.5rem; }
-      .app-visual { display: none; }
-      .modules-grid { grid-template-columns: repeat(3, 1fr); }
-      .dashboards-grid { grid-template-columns: 1fr; }
-      .impact-grid { grid-template-columns: 1fr; }
-      .innovations-grid { grid-template-columns: 1fr 1fr; }
-      .vision-split { grid-template-columns: 1fr; gap: 2.5rem; }
-      .nav-links { display: none; }
-    }
-    @media (max-width: 600px) {
-      section.padded { padding: 4rem 5vw; }
-      .modules-grid { grid-template-columns: repeat(2, 1fr); }
-      .innovations-grid { grid-template-columns: 1fr; }
-      .stats-bar { grid-template-columns: repeat(2, 1fr); padding: 1.5rem 4vw; }
-      #hero { padding: 0 5vw; }
-      .terrain-grid { grid-template-columns: 1fr; grid-template-rows: repeat(4, 170px); }
-      .terrain-grid .photo:nth-child(1) { grid-column: span 1; }
-      .screens-row { grid-template-columns: 1fr 1fr; gap: 1rem; }
-    }
-  </style>
+@media (max-width:900px){
+  .tete{position:static}
+  .tete .large{flex-wrap:wrap;gap:0 20px;padding-top:10px}
+  .tete nav{order:3;width:100%;gap:22px}
+  .tete nav a{font-size:15px;padding:12px 0}
+  html{scroll-padding-top:12px}
+  .accueil .large,.etape,.nous .deux,.installer .deux,.accord{grid-template-columns:minmax(0,1fr)}
+  .etape:nth-of-type(even)>.vue{order:0}
+  .phare,.trio{grid-template-columns:minmax(0,1fr)}
+  .phare figure{min-height:0}
+  .parcelle img{aspect-ratio:1}
+  .ligne{grid-template-columns:minmax(0,1fr);gap:10px}
+}
+@media (max-width:480px){.tete nav a:last-child{display:none}}
+@media (max-width:620px){
+  .chiffres dl{grid-template-columns:1fr 1fr}
+  .reseau{grid-template-columns:minmax(0,1fr)}
+  .accueil .bouton,.installer .bouton,.demo .bouton{width:100%}
+  .vue{height:400px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
+<a class="sauter" href="#contenu">Aller au contenu</a>
 
-<!-- ── NAVIGATION ──────────────────────────────────────────────────── -->
-<nav>
-  <div class="nav-logo">Cultiva<span>Tech</span></div>
-  <div class="nav-links">
-    <a href="#app">L'Application</a>
-    <a href="#modules">Modules</a>
-    <a href="#dashboards">Dashboards</a>
-    <a href="#terrain">Terrain</a>
-    <a href="#vision">Vision</a>
-    <a href="#download" class="nav-cta">Télécharger l'app</a>
+<header class="tete">
+  <div class="large">
+    <a class="marque" href="/"><img src="assets/icone-64.png" alt="" width="34" height="34">CultivaTech</a>
+    <nav aria-label="Menu principal">
+      <a href="#innovations">Innovations</a>
+      <a href="#producteurs">Producteurs</a>
+      <a href="#organisations">Organisations</a>
+      <a href="#nous">À propos</a>
+    </nav>
+    <a class="bouton petit" href="#download">Installer</a>
   </div>
-</nav>
+</header>
 
-<!-- ── HERO ────────────────────────────────────────────────────────── -->
-<section id="hero">
-  <div id="heroPhoto"></div>
-  <canvas id="heroCanvas"></canvas>
-  <div class="hero-content">
-    <span class="hero-tag">Burkina Faso · Plateforme Agro-Numérique · Phase pilote depuis 2024</span>
-    <h1>L'Agriculture<br><em>Numérique</em><br>du Burkina Faso</h1>
-    <p class="hero-sub">
-      De la parcelle cartographiée au marché, de l'analyse de sol à la formation -
-      18 modules intégrés, utilisables au champ sans réseau, pour l'ensemble
-      de la chaîne agricole burkinabè.
-    </p>
-    <div class="hero-actions">
-      <a href="#download" class="btn-primary">↓ Télécharger l'app</a>
-      <a href="#modules" class="btn-secondary">Découvrir les modules</a>
+<main id="contenu">
+
+<div class="accueil">
+  <div class="large">
+    <div>
+      <h1>Connaître son champ change la récolte.</h1>
+      <p class="intro">CultivaTech est une application dédiée aux producteurs agricoles africains, en commençant par le Burkina Faso. Depuis leur téléphone, ils peuvent délimiter leurs parcelles, évaluer les caractéristiques de leur sol, suivre leurs cultures et commercialiser leurs récoltes.</p>
+      <div class="rangee">
+        <a class="bouton" href="#producteurs">Je suis producteur</a>
+        <a class="bouton creux" href="#organisations">Je suis une organisation</a>
+      </div>
     </div>
-  </div>
-  <div class="hero-scroll">
-    <div class="scroll-line"></div>
-    <span>Défiler</span>
-  </div>
-</section>
-
-<!-- ── STATS ────────────────────────────────────────────────────────── -->
-<div class="stats-bar">
-  <div class="stat-item">
-    <span class="stat-num" data-count="18">18</span>
-    <span class="stat-label">Modules intégrés</span>
-  </div>
-  <div class="stat-item">
-    <span class="stat-num">100%</span>
-    <span class="stat-label">Des travaux du champ sans réseau</span>
-  </div>
-  <div class="stat-item">
-    <span class="stat-num" data-count="4">4</span>
-    <span class="stat-label">Tableaux de bord</span>
-  </div>
-  <div class="stat-item">
-    <span class="stat-num" id="install-count" data-count="1700">1 700+</span>
-    <span class="stat-label">Utilisateurs de l'application</span>
+    <figure class="parcelle">
+      <div style="position:relative">
+        <div class="forme">
+          <picture>
+            <source media="(max-width:900px)" srcset="assets/equipe-mobile.jpg">
+            <img src="assets/equipe.jpg" width="1600" height="1200" fetchpriority="high" alt="L'équipe CultivaTech et des producteurs réunis sous un grand arbre, tenant des fiches de formation illustrées.">
+          </picture>
+        </div>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="3,7 46,1 97,9 99,60 92,97 38,99 1,90"/></svg>
+        <i style="left:3%;top:7%"></i><i style="left:46%;top:1%"></i><i style="left:97%;top:9%"></i><i style="left:99%;top:60%"></i><i style="left:92%;top:97%"></i><i style="left:38%;top:99%"></i><i style="left:1%;top:90%"></i>
+      </div>
+      <figcaption>L'équipe CultivaTech sur le terrain, avec des producteurs.</figcaption>
+    </figure>
   </div>
 </div>
 
-<!-- ── L'APPLICATION ─────────────────────────────────────────────────── -->
-<section id="app" class="section-light padded">
-  <div class="app-grid">
-    <div class="app-text">
-      <span class="section-tag dark-tag reveal">- L'Application</span>
-      <h2 class="section-title reveal reveal-delay-1" style="color:var(--dk);">
-        Une plateforme pensée pour le terrain
-      </h2>
-      <p class="section-intro on-light reveal reveal-delay-2">
-        CultivaTech est une application Android développée spécifiquement
-        pour les réalités du Burkina Faso - connectivité limitée, diversité
-        linguistique, et besoins agricoles variés.
-      </p>
-      <p class="section-intro on-light reveal reveal-delay-2" style="font-size:0.95rem;">
-        En phase pilote depuis décembre 2024 : <strong><span data-stat="agriculteurs">114</span> testeurs
-        sont suivis de près</strong> et <span data-stat="productions">102</span> productions y sont
-        documentées, au sein de plus de 1 700 utilisateurs de l'application.
-      </p>
-      <div class="app-pillars">
-        <div class="pillar reveal reveal-delay-2">
-          <span class="pillar-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1E8449" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M13 7 9 3 5 7l4 4"/><path d="m17 11 4 4-4 4-4-4"/><path d="m8 12 4 4"/><path d="m16 8 3-3"/><path d="M9 21a6 6 0 0 0-6-6"/></svg></span>
-          <div>
-            <div class="pillar-title">Parcelle cartographiée, sol estimé</div>
-            <div class="pillar-desc">L'agriculteur trace sa parcelle au doigt, en marchant avec le GPS ou en saisissant ses coordonnées cadastrales. Le sol est ensuite estimé sur une grille de 30 m - pH, azote, carbone, texture - et non plus en un seul point.</div>
-          </div>
-        </div>
-        <div class="pillar reveal reveal-delay-3">
-          <span class="pillar-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1E8449" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg></span>
-          <div>
-            <div class="pillar-title">Diagnostic & fiches techniques</div>
-            <div class="pillar-desc">Moteur de diagnostic phytosanitaire + fiches cultures adaptées aux variétés locales du Sahel.</div>
-          </div>
-        </div>
-        <div class="pillar reveal reveal-delay-4">
-          <span class="pillar-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1E8449" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8z"/></svg></span>
-          <div>
-            <div class="pillar-title">Le champ sans réseau, la synchronisation ensuite</div>
-            <div class="pillar-desc">Parcelle, fiches techniques, arrosage, diagnostic et suivi de production se font sans connexion. Les données remontent dès que le réseau revient.</div>
-          </div>
-        </div>
-        <div class="pillar reveal reveal-delay-4">
-          <span class="pillar-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1E8449" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M12 2.7s5.5 5.6 5.5 9.6a5.5 5.5 0 0 1-11 0c0-4 5.5-9.6 5.5-9.6z"/><path d="M9.5 13.5a2.5 2.5 0 0 0 2.5 2.5"/></svg></span>
-          <div>
-            <div class="pillar-title">Plan d'arrosage et veille sécheresse</div>
-            <div class="pillar-desc">Doses d'eau calculées selon le sol, la culture et la superficie - exprimées en arrosoirs ou en fûts. En culture pluviale, une alerte propose un apport de secours après plusieurs jours sans pluie utile.</div>
-          </div>
-        </div>
+<div class="chiffres">
+  <div class="large">
+    <dl>
+      <div><div><dt>producteurs inscrits</dt><dd data-stat="agriculteurs">145</dd></div></div>
+      <div><div><dt>productions suivies</dt><dd data-stat="productions">131</dd></div></div>
+      <div><div><dt>diagnostics de plantes</dt><dd data-stat="diagnostics">45</dd></div></div>
+      <div><div><dt>provinces</dt><dd data-stat="provinces">7</dd></div></div>
+    </dl>
+    <p>Chiffres de la phase pilote, lus directement dans l'application<span id="maj"></span>.</p>
+  </div>
+</div>
+
+<section id="innovations" class="innov clair">
+  <div class="large">
+    <h2>Ce que CultivaTech fait de nouveau</h2>
+    <p class="chapeau">Un champ n'est pas pareil partout. L'application aide à voir ces différences, puis à agir au bon endroit.</p>
+
+    <article class="phare">
+      <figure>
+        <img src="assets/innov-zones.jpg" width="924" height="837" loading="lazy" alt="Carte de l'application : un champ vu du ciel, avec des points allant du rouge au vert selon la fertilité estimée du sol.">
+        <figcaption>Données d'exemple. Image : Esri, Maxar</figcaption>
+      </figure>
+      <div>
+        <h3>Le champ, vu zone par zone</h3>
+        <p>Le sol est estimé en plusieurs points de la parcelle. Une carte en couleurs montre où la terre est la plus pauvre, pour mettre la fumure là où elle manque.</p>
+        <p class="petite">L'estimation est gratuite. L'affichage de la carte détaillée est payant.</p>
       </div>
+    </article>
+
+    <article class="etape">
+      <div>
+        <h3>Le satellite surveille, le téléphone guide</h3>
+        <p>La vigueur des cultures est suivie depuis l'espace. Si une zone faiblit, le producteur reçoit une alerte, et une flèche le conduit à pied jusqu'à l'endroit à inspecter.</p>
+        <p>Le satellite ne nomme pas la maladie : c'est au producteur d'aller voir, puis de lancer le diagnostic.</p>
+        <p class="petite">Ce suivi fait partie de l'abonnement Premium.</p>
+      </div>
+      <div class="vue"><img src="assets/innov-satellite.jpg" width="580" height="954" loading="lazy" alt="Écran d'accueil de l'application avec une alerte satellite : le maïs décroche, vigueur en baisse de 18 %, et un bouton pour y aller. Données d'exemple."></div>
+    </article>
+
+    <div class="trio">
+      <article>
+        <h3>Le diagnostic sans Internet</h3>
+        <p>Le producteur décrit ce qu'il voit sur la plante. L'application propose la maladie ou le ravageur probable, le traitement et la prévention, même en plein champ sans réseau.</p>
+      </article>
+      <article>
+        <h3>Le travail au champ devient un dossier</h3>
+        <p>Les cultures suivies et les diagnostics nourrissent un score agricole. Le producteur peut s'en servir auprès d'une microfinance, seulement s'il a donné son accord.</p>
+      </article>
+      <article>
+        <h3>Le producteur garde la main</h3>
+        <p>Il choisit une par une les informations que voit son agent agricole, jusqu'à la position exacte de son champ. Il peut tout retirer quand il veut.</p>
+      </article>
     </div>
-    <div class="app-visual">
-      <div class="app-mockup">
-        <div class="mockup-header">
-          <span class="mockup-dot dot-r"></span>
-          <span class="mockup-dot dot-y"></span>
-          <span class="mockup-dot dot-g"></span>
-          <span class="mockup-title">CultivaTech v1.1</span>
-        </div>
-        <div class="mockup-row">
-          <span class="mockup-row-icon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#3ECA7A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg></span>
-          <span class="mockup-row-text">Analyse sol - 12 points</span>
-          <span class="mockup-row-badge">✓ SYNC</span>
-        </div>
-        <div class="mockup-row">
-          <span class="mockup-row-icon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#3ECA7A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15"/><path d="M15 6v15"/></svg></span>
-          <span class="mockup-row-text">Parcelle Zone Nord - 2 850 m²</span>
-          <span class="mockup-row-badge">TRACÉE</span>
-        </div>
-        <div class="mockup-row">
-          <span class="mockup-row-icon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#3ECA7A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M12 2.7s5.5 5.6 5.5 9.6a5.5 5.5 0 0 1-11 0c0-4 5.5-9.6 5.5-9.6z"/><path d="M9.5 13.5a2.5 2.5 0 0 0 2.5 2.5"/></svg></span>
-          <span class="mockup-row-text">Arrosage - 28 arrosoirs</span>
-          <span class="mockup-row-badge">AUJOURD'HUI</span>
-        </div>
-        <div class="mockup-row">
-          <span class="mockup-row-icon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#3ECA7A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M17.5 19a4.5 4.5 0 1 0 0-9h-1.8A7 7 0 1 0 4 15.3"/><path d="M8 19v1"/><path d="M8 14v1"/><path d="M16 19v1"/><path d="M12 21v1"/></svg></span>
-          <span class="mockup-row-text">Prévision météo 7 jours</span>
-          <span class="mockup-row-badge">EN LIGNE</span>
-        </div>
-        <div class="mockup-row">
-          <span class="mockup-row-icon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#3ECA7A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V7"/><path d="M18 17v-3"/></svg></span>
-          <span class="mockup-row-text">Marché - Tomate : 250 FCFA/kg</span>
-          <span class="mockup-row-badge">LIVE</span>
-        </div>
-        <div class="mockup-row">
-          <span class="mockup-row-icon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#3ECA7A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M21.4 10.9a1 1 0 0 0 0-1.8L12.8 5.2a2 2 0 0 0-1.6 0L2.6 9.1a1 1 0 0 0 0 1.8l8.6 3.9a2 2 0 0 0 1.6 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span>
-          <span class="mockup-row-text">Portail étudiant</span>
-          <span class="mockup-row-badge">+1 200 F</span>
-        </div>
-        <div class="mockup-row">
-          <span class="mockup-row-icon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#3ECA7A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="m2 7 4.4-4.4A2 2 0 0 1 7.8 2h8.4a2 2 0 0 1 1.4.6L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M2 7h20l-1.2 4a2 2 0 0 1-2 1.5H5.2A2 2 0 0 1 3.2 11z"/></svg></span>
-          <span class="mockup-row-text">Boutiques à proximité</span>
-          <span class="mockup-row-badge">GPS</span>
-        </div>
-        <div class="mockup-row">
-          <span class="mockup-row-icon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#3ECA7A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><circle cx="12" cy="8" r="4"/><path d="M6 21v-1a6 6 0 0 1 12 0v1"/><path d="M4 10 2 8l2-2"/></svg></span>
-          <span class="mockup-row-text">Ouvriers · Quota ♀ 40%</span>
-          <span class="mockup-row-badge">QUOTA</span>
-        </div>
+
+    <p class="preparation">En préparation : le diagnostic par photo, les capteurs au champ et l'application en mooré et en dioula.</p>
+  </div>
+</section>
+
+<section id="producteurs" class="clair">
+  <div class="large">
+    <h2>Du premier tracé à la vente</h2>
+    <p class="chapeau">L'application suit le travail du producteur dans l'ordre où il se fait au champ.</p>
+
+    <article class="etape">
+      <div class="vue"><img src="assets/app-accueil.jpg" width="580" height="954" loading="lazy" alt="Écran d'accueil : deux parcelles avec leur contour, leur surface et leur culture."></div>
+      <div>
+        <h3>Tracer sa parcelle</h3>
+        <p>Au doigt sur l'image satellite, en marchant autour du champ avec le GPS, ou avec les coordonnées du cadastre. La surface est calculée toute seule.</p>
+      </div>
+    </article>
+
+    <article class="etape">
+      <div class="vue photo"><img src="assets/terrain-1.jpg" width="1200" height="900" loading="lazy" alt="Un champ de gombo devant une rangée de sorgho et de maïs."></div>
+      <div>
+        <h3>Estimer son sol</h3>
+        <p>L'acidité, l'azote, le carbone et la texture sont estimés en plusieurs points du champ à partir de données satellite. Ce n'est pas une analyse de laboratoire, mais le producteur sait où son champ est le plus pauvre.</p>
+      </div>
+    </article>
+
+    <article class="etape">
+      <div class="vue"><img src="assets/app-culture.jpg" width="580" height="954" loading="lazy" alt="Assistant de culture : choix de la parcelle, puis de la culture."></div>
+      <div>
+        <h3>Conduire sa culture</h3>
+        <p>Fiches techniques par variété, doses d'engrais et d'eau adaptées à la surface, rappels d'arrosage, et diagnostic des maladies et des ravageurs à partir des signes observés.</p>
+      </div>
+    </article>
+
+    <article class="etape">
+      <div class="vue photo"><img src="assets/terrain-4.jpg" width="756" height="1008" loading="lazy" alt="Des producteurs remplissent des sacs de légumes fraîchement récoltés."></div>
+      <div>
+        <h3>Vendre sa récolte</h3>
+        <p>Le producteur publie son annonce, et l'acheteur le contacte directement. Le prix moyen des offres en cours s'affiche pour chaque culture, pour négocier en connaissance de cause.</p>
+      </div>
+    </article>
+
+    <div class="reseau">
+      <div class="sans">
+        <h3>Sans réseau, au champ</h3>
+        <ul>
+          <li>Tracer sa parcelle en marchant</li>
+          <li>Lire les fiches techniques</li>
+          <li>Faire un diagnostic</li>
+          <li>Suivre sa production et ses arrosages</li>
+        </ul>
+      </div>
+      <div class="avec">
+        <h3>Avec Internet</h3>
+        <ul>
+          <li>Consulter la météo des 3 prochains jours</li>
+          <li>Estimer le sol d'une parcelle</li>
+          <li>Acheter et vendre sur le marché</li>
+          <li>Sauvegarder ses données</li>
+        </ul>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ── LES 18 MODULES ────────────────────────────────────────────────── -->
-<section id="modules" class="section-dark padded">
-  <span class="section-tag reveal">- Les Modules</span>
-  <h2 class="section-title reveal reveal-delay-1">18 modules.<br>Une seule application.</h2>
-  <p class="section-intro reveal reveal-delay-2">
-    Chaque module répond à un besoin précis de la chaîne agricole burkinabè -
-    du sol à la vente, de la formation à la gestion.
-  </p>
+<section id="organisations" class="orgs">
+  <div class="large">
+    <h2>Suivre ses producteurs sans refaire une enquête</h2>
+    <p class="chapeau">Chaque organisation a son propre tableau de bord, limité à ce qui la concerne. La licence dure 6 ou 12 mois.</p>
 
-  <div class="modules-grid reveal reveal-delay-2">
-    <!-- AGRONOMIQUE -->
-    <div class="module-card">
-      <span class="module-cat cat-ag">Agronomique</span>
-      <span class="module-num">01</span>
-      <span class="module-name">Cartographie de Parcelle</span>
-      <span class="module-desc">Traçage au doigt, marche GPS ou coordonnées cadastrales - surface calculée automatiquement</span>
-    </div>
-    <div class="module-card">
-      <span class="module-cat cat-ag">Agronomique</span>
-      <span class="module-num">02</span>
-      <span class="module-name">Analyse de Sol</span>
-      <span class="module-desc">Estimation iSDAsoil satellite Africa, multi-points sur grille de 30 m - pH, azote, carbone, texture</span>
-    </div>
-    <div class="module-card">
-      <span class="module-cat cat-ag">Agronomique</span>
-      <span class="module-num">03</span>
-      <span class="module-name">Diagnostic Phytosanitaire</span>
-      <span class="module-desc">Identification maladies et ravageurs, recommandations traitements</span>
-    </div>
-    <div class="module-card">
-      <span class="module-cat cat-ag">Agronomique</span>
-      <span class="module-num">04</span>
-      <span class="module-name">Fiches Techniques Cultures</span>
-      <span class="module-desc">Guide complet pour 16+ cultures adaptées au Sahel, ajusté aux résultats d'analyse du sol</span>
-    </div>
-    <div class="module-card">
-      <span class="module-cat cat-ag">Agronomique</span>
-      <span class="module-num">05</span>
-      <span class="module-name">Plan d'Arrosage</span>
-      <span class="module-desc">Doses et fréquences selon sol, culture et superficie - alerte sécheresse pour le pluvial</span>
-    </div>
-    <div class="module-card">
-      <span class="module-cat cat-ag">Agronomique</span>
-      <span class="module-num">06</span>
-      <span class="module-name">Calendrier Cultural</span>
-      <span class="module-desc">Planification des semis, entretien et récoltes par culture</span>
-    </div>
-    <!-- TECHNOLOGIE -->
-    <div class="module-card">
-      <span class="module-cat cat-tech">Technologie</span>
-      <span class="module-num">07</span>
-      <span class="module-name">Prévisions Météo</span>
-      <span class="module-desc">7 jours de prévisions météorologiques localisées</span>
-    </div>
-    <div class="module-card">
-      <span class="module-cat cat-tech">Technologie</span>
-      <span class="module-num">08</span>
-      <span class="module-name">IoT Capteurs</span>
-      <span class="module-desc">Intégration capteurs sol et environnementaux connectés</span>
-    </div>
-    <div class="module-card">
-      <span class="module-cat cat-tech">Technologie</span>
-      <span class="module-num">09</span>
-      <span class="module-name">Tableau de Bord Agriculteur</span>
-      <span class="module-desc">Vue d'ensemble de l'App, météo</span>
-    </div>
-    <!-- COMMERCE -->
-    <div class="module-card">
-      <span class="module-cat cat-com">Commerce</span>
-      <span class="module-num">10</span>
-      <span class="module-name">Marché Numérique</span>
-      <span class="module-desc">Annonces vente/achat géolocalisées, mise en relation directe entre producteur et acheteur</span>
-    </div>
-    <div class="module-card">
-      <span class="module-cat cat-com">Commerce</span>
-      <span class="module-num">11</span>
-      <span class="module-name">Boutiques d'Intrants</span>
-      <span class="module-desc">Annuaire géolocalisé des boutiques agréées, catalogue par catégorie et contact direct</span>
-    </div>
-    <div class="module-card">
-      <span class="module-cat cat-com">Commerce</span>
-      <span class="module-num">12</span>
-      <span class="module-name">Prix de Référence</span>
-      <span class="module-desc">Prix moyen du marché par culture pour éviter les exploitations</span>
-    </div>
-    <!-- FORMATION -->
-    <div class="module-card">
-      <span class="module-cat cat-form">Formation</span>
-      <span class="module-num">13</span>
-      <span class="module-name">Portail Étudiant</span>
-      <span class="module-desc">Vente de PDFs agricoles, revenus LigdiCash - étudiants rémunérés</span>
-    </div>
-    <div class="module-card">
-      <span class="module-cat cat-form">Formation</span>
-      <span class="module-num">14</span>
-      <span class="module-name">Formation en Ligne</span>
-      <span class="module-desc">Modules de formation pratique accessibles hors ligne et formations vidéos en 3 langues</span>
-    </div>
-    <!-- GESTION -->
-    <div class="module-card">
-      <span class="module-cat cat-gest">Gestion</span>
-      <span class="module-num">15</span>
-      <span class="module-name">Gestion des Ouvriers</span>
-      <span class="module-desc">Trouver des ouvriers, système de quota autonomisation femmes</span>
-    </div>
-    <div class="module-card">
-      <span class="module-cat cat-gest">Gestion</span>
-      <span class="module-num">16</span>
-      <span class="module-name">Gestion de Production</span>
-      <span class="module-desc">Suivi des cultures actives, intrants utilisés, rendements - rattachés à la parcelle</span>
-    </div>
-    <div class="module-card">
-      <span class="module-cat cat-gest">Gestion</span>
-      <span class="module-num">17</span>
-      <span class="module-name">Portail ONG &amp; Partenaires</span>
-      <span class="module-desc">Suivi des bénéficiaires par programme, cartographie, rapports PDF et digest hebdomadaire</span>
-    </div>
-    <div class="module-card">
-      <span class="module-cat cat-gest">Gestion</span>
-      <span class="module-num">18</span>
-      <span class="module-name">Administration</span>
-      <span class="module-desc">Tableau de bord institutionnel, statistiques et rapports territoriaux, surveillance phytosanitaire nationale</span>
-    </div>
-  </div>
-
-  <div class="modules-legend reveal">
-    <div class="legend-item"><span class="legend-dot" style="background:#6EC97C"></span>Agronomique (6)</div>
-    <div class="legend-item"><span class="legend-dot" style="background:#64B5F6"></span>Technologie (3)</div>
-    <div class="legend-item"><span class="legend-dot" style="background:#E8820C"></span>Commerce (3)</div>
-    <div class="legend-item"><span class="legend-dot" style="background:#CE93D8"></span>Formation (2)</div>
-    <div class="legend-item"><span class="legend-dot" style="background:#80CBC4"></span>Gestion (4)</div>
-  </div>
-
-  <!-- Captures d'écran de l'application -->
-  <div class="screens-row reveal">
     <div>
-      <div class="screen-frame"><div class="photo" data-src="assets/screen-parcelle.png" data-file="assets/screen-parcelle.png"></div></div>
-      <span class="screen-label">Traçage de la parcelle</span>
+      <div class="ligne">
+        <h3>ONG et projets</h3>
+        <p>Les bénéficiaires rejoignent votre programme avec un code. Vous suivez leurs parcelles, leurs cultures et leurs diagnostics, et vous sortez vos rapports.</p>
+        <a href="https://ong.cultivatech.africa/">Ouvrir le tableau de bord</a>
+      </div>
+      <div class="ligne">
+        <h3>Microfinances</h3>
+        <p>Un score agricole fondé sur l'activité réelle du producteur, calculé seulement s'il a donné son accord. Il éclaire votre décision, il ne la remplace pas.</p>
+        <a href="https://microfinance.cultivatech.africa/">Ouvrir le tableau de bord</a>
+      </div>
+      <div class="ligne">
+        <h3>Services de l'État</h3>
+        <p>Une vue par région et par province : cultures, diagnostics et signaux sanitaires, avec le découpage du pays en 17 régions.</p>
+        <a href="https://ministere.cultivatech.africa/">Ouvrir le tableau de bord</a>
+      </div>
+      <div class="ligne">
+        <h3>Agents de terrain</h3>
+        <p>Une application à part pour suivre des producteurs, consulter ce qu'ils partagent et leur laisser un compte rendu de visite, même sans réseau. Elle est en cours d'essai.</p>
+        <span></span>
+      </div>
     </div>
+
+    <div class="accord">
+      <h3>Le producteur décide de ce qu'il partage</h3>
+      <div>
+        <p>Un agent ne voit un dossier qu'après l'accord du producteur, qui choisit chaque information : cultures, diagnostics, parcelles, position exacte.</p>
+        <p>Il peut retirer son accord à tout moment, depuis son profil.</p>
+      </div>
+    </div>
+
+    <div class="rangee demo">
+      <a class="bouton" href="https://wa.me/22670417001?text=Bonjour%2C%20je%20souhaite%20une%20d%C3%A9monstration%20de%20CultivaTech%20pour%20mon%20organisation.">Demander une démonstration</a>
+      <a class="bouton creux" href="mailto:contact@cultivatech.africa?subject=D%C3%A9monstration%20CultivaTech">Écrire un e-mail</a>
+    </div>
+  </div>
+</section>
+
+<section id="nous" class="nous clair">
+  <div class="large deux">
+    <img src="assets/terrain-3.jpg" width="1200" height="900" loading="lazy" alt="Un formateur parle à des producteurs assis à l'ombre des arbres.">
     <div>
-      <div class="screen-frame"><div class="photo" data-src="assets/screen-analyse.png" data-file="assets/screen-analyse.png"></div></div>
-      <span class="screen-label">Carte de chaleur du sol</span>
+      <h2>Des agriculteurs avant tout</h2>
+      <p>CultivaTech est développée par la Société Agrobusiness Wend-lakonta (SAW-SARL), une entreprise agricole burkinabè. Nous essayons l'application sur nos propres parcelles avant de la confier aux producteurs.</p>
+      <ul>
+        <li><b>Lauréat national du Prix Pierre Castel 2026</b><span>Pour le Burkina Faso</span></li>
+        <li><b>+9,61 % de rendement</b><span>Mesuré sur notre parcelle pilote de 2 850 m²</span></li>
+        <li><b>En phase pilote depuis décembre 2024</b><span>L'application évolue avec les retours des producteurs</span></li>
+      </ul>
     </div>
+  </div>
+</section>
+
+<section id="download" class="installer clair">
+  <div class="large deux">
     <div>
-      <div class="screen-frame"><div class="photo" data-src="assets/screen-fiche.png" data-file="assets/screen-fiche.png"></div></div>
-      <span class="screen-label">Fiche technique culture</span>
+      <h2>Installer CultivaTech</h2>
+      <div class="rangee">
+        <a class="bouton sombre" href="https://github.com/cultivatech-bf/cultivatech/releases/latest/download/CultivaTech.apk">Télécharger pour Android (42 Mo)</a>
+        <a class="bouton creux" href="https://wa.me/22670417001?text=Bonjour%2C%20j%27ai%20besoin%20d%27aide%20pour%20installer%20CultivaTech.">Demander de l'aide sur WhatsApp</a>
+      </div>
+      <p class="note">Android 7 ou plus récent. L'installation est gratuite. Certains services sont payants, et leur prix est toujours affiché avant.</p>
     </div>
-    <div>
-      <div class="screen-frame"><div class="photo" data-src="assets/screen-marche.png" data-file="assets/screen-marche.png"></div></div>
-      <span class="screen-label">Marché numérique</span>
-    </div>
+    <ol>
+      <li>Touchez le bouton de téléchargement, de préférence en Wi&#8209;Fi.</li>
+      <li>Ouvrez le fichier. Le téléphone demande l'autorisation d'installer une application hors du Play Store : acceptez pour ce fichier.</li>
+      <li>Créez votre compte avec votre numéro de téléphone.</li>
+      <li>Tracez votre première parcelle.</li>
+    </ol>
   </div>
 </section>
 
-<!-- ── LES DASHBOARDS ────────────────────────────────────────────────── -->
-<section id="dashboards" class="section-light padded">
-  <span class="section-tag dark-tag reveal">- Les Tableaux de Bord</span>
-  <h2 class="section-title reveal reveal-delay-1" style="color:var(--dk);">Chaque acteur a<br>sa propre vue</h2>
-  <p class="section-intro on-light reveal reveal-delay-2">
-    Quatre tableaux de bord distincts, conçus pour les besoins spécifiques de chaque utilisateur
-    de la plateforme CultivaTech.
-  </p>
+</main>
 
-  <div class="dashboards-grid">
-    <div class="dashboard-card reveal reveal-delay-1">
-      <div class="db-header">
-        <span class="db-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#1E8449" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg></span>
-        <div>
-          <div class="db-title">Dashboard Agriculteur</div>
-          <div class="db-subtitle">Vue terrain - production & marché</div>
-        </div>
-      </div>
-      <ul class="db-features">
-        <li>Cultures actives et stades de croissance</li>
-        <li>Alertes météo et recommandations culturales</li>
-        <li>Prix de référence calculé sur les annonces en cours</li>
-        <li>Analyse de la structure du sol automatique</li>
-        <li>Gestion des ouvriers et quota femmes</li>
-        <li>Diagnostic des cultures</li>
-      </ul>
-    </div>
-    <div class="dashboard-card gold-border reveal reveal-delay-2">
-      <div class="db-header">
-        <span class="db-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#1E8449" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M21.4 10.9a1 1 0 0 0 0-1.8L12.8 5.2a2 2 0 0 0-1.6 0L2.6 9.1a1 1 0 0 0 0 1.8l8.6 3.9a2 2 0 0 0 1.6 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span>
-        <div>
-          <div class="db-title">Dashboard Étudiant</div>
-          <div class="db-subtitle">Portail revenus - PDFs</div>
-        </div>
-      </div>
-      <ul class="db-features">
-        <li>Mes PDFs publiés et nombre de téléchargements</li>
-        <li>Revenus accumulés et historique</li>
-        <li>Retrait via LigdiCash (Mobile Money)</li>
-        <li>Statistiques de performance des documents</li>
-        <li>Accès aux formations disponibles</li>
-        <li>Profil étudiant et certifications</li>
-      </ul>
-    </div>
-    <div class="dashboard-card reveal reveal-delay-3">
-      <div class="db-header">
-        <span class="db-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#1E8449" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
-        <div>
-          <div class="db-title">Dashboard Admin</div>
-          <div class="db-subtitle">Gestion globale de la plateforme</div>
-        </div>
-      </div>
-      <ul class="db-features">
-        <li>Validation et gestion des boutiques d'intrants</li>
-        <li>Modération du marché numérique</li>
-        <li>Gestion des utilisateurs et rôles</li>
-        <li>Suivi des transactions et paiements</li>
-        <li>Paramètres et configuration de l'application</li>
-        <li>Rapports d'activité en temps réel</li>
-      </ul>
-    </div>
-    <div class="dashboard-card reveal reveal-delay-4">
-      <div class="db-header">
-        <span class="db-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#1E8449" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V7"/><path d="M18 17v-3"/></svg></span>
-        <div>
-          <div class="db-title">Dashboard Institutionnel</div>
-          <div class="db-subtitle">Statistiques & rapports territoriaux</div>
-        </div>
-      </div>
-      <ul class="db-features">
-        <li>Cartographie des agriculteurs par province</li>
-        <li>Statistiques de production par culture</li>
-        <li>Rapports d'impact</li>
-        <li>Suivi des formations présentielles</li>
-        <li>Suivi des diagnostics et surveillance des alertes phyto</li>
-        <li>Export de données pour les décideurs</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<!-- ── IMPACT ────────────────────────────────────────────────────────── -->
-<section id="impact" class="section-mid padded">
-  <span class="section-tag reveal">- Impact Socio-Économique</span>
-  <h2 class="section-title reveal reveal-delay-1">Un impact concret<br>pour chaque acteur</h2>
-  <p class="section-intro reveal reveal-delay-2">
-    CultivaTech crée de la valeur pour l'ensemble des parties prenantes
-    de la chaîne agricole burkinabè.
-  </p>
-
-  <div class="impact-grid">
-    <div class="impact-card ag reveal reveal-delay-1">
-      <div class="impact-icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1E8449" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg></div>
-      <div class="impact-title">Agriculteurs</div>
-      <ul class="impact-list">
-        <li>Parcelle délimitée et sol estimé avant tout prélèvement</li>
-        <li>Doses de fumure et d'eau ajustées aux caractéristiques du champ</li>
-        <li>Diagnostic phytosanitaire immédiat sans expert</li>
-        <li>Prix de référence pour négocier équitablement</li>
-        <li>Géolocalisation des boutiques d'intrants les plus proches</li>
-        <li>Gestion des ouvriers avec système de quota pour les femmes</li>
-        <li>Les travaux du champ accessibles sans internet</li>
-      </ul>
-      <span class="impact-badge">IMPACT TERRAIN</span>
-    </div>
-    <div class="impact-card et reveal reveal-delay-2">
-      <div class="impact-icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1E8449" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M21.4 10.9a1 1 0 0 0 0-1.8L12.8 5.2a2 2 0 0 0-1.6 0L2.6 9.1a1 1 0 0 0 0 1.8l8.6 3.9a2 2 0 0 0 1.6 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></div>
-      <div class="impact-title">Étudiants</div>
-      <ul class="impact-list">
-        <li>Publication de PDFs agricoles et perception de revenus</li>
-        <li>Paiements automatiques via LigdiCash (Mobile Money)</li>
-        <li>Contribution à la diffusion des connaissances agricoles</li>
-        <li>Tableau de bord de suivi des téléchargements</li>
-        <li>Accès à des formations pratiques supplémentaires</li>
-        <li>Insertion professionnelle dans l'agri-numérique</li>
-      </ul>
-      <span class="impact-badge">PORTAIL ÉTUDIANT</span>
-    </div>
-    <div class="impact-card bo reveal reveal-delay-3">
-      <div class="impact-icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1E8449" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="m2 7 4.4-4.4A2 2 0 0 1 7.8 2h8.4a2 2 0 0 1 1.4.6L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M2 7h20l-1.2 4a2 2 0 0 1-2 1.5H5.2A2 2 0 0 1 3.2 11z"/></svg></div>
-      <div class="impact-title">Boutiques d'Intrants</div>
-      <ul class="impact-list">
-        <li>Visibilité numérique sur l'ensemble du territoire</li>
-        <li>Géolocalisation pour attirer les agriculteurs à proximité</li>
-        <li>Mise en avant du catalogue par catégorie de produits</li>
-        <li>Appel ou WhatsApp en un geste depuis la fiche boutique</li>
-        <li>Accès à une clientèle élargie au-delà du périmètre local</li>
-        <li>Intégration dans l'écosystème CultivaTech</li>
-      </ul>
-      <span class="impact-badge">RÉSEAU COMMERCIAL</span>
-    </div>
-    <div class="impact-card ag reveal reveal-delay-4">
-      <div class="impact-icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1E8449" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-      <div class="impact-title">ONG, Projets &amp; Microfinance</div>
-      <ul class="impact-list">
-        <li>Rattachement des bénéficiaires par code programme, avec consentement</li>
-        <li>Tableau de bord filtré sur leur seule cohorte</li>
-        <li>Cartographie des parcelles suivies</li>
-        <li>Rapports PDF et digest hebdomadaire automatiques</li>
-        <li>Données de rendement vérifiables pour les bailleurs</li>
-        <li>Suivi d'impact sans enquête de terrain supplémentaire</li>
-      </ul>
-      <span class="impact-badge">SUIVI D'IMPACT</span>
-    </div>
-  </div>
-</section>
-
-<!-- ── INNOVATIONS ───────────────────────────────────────────────────── -->
-<section id="innovations" class="section-light padded">
-  <span class="section-tag dark-tag reveal">- Innovations Majeures</span>
-  <h2 class="section-title reveal reveal-delay-1" style="color:var(--dk);">Ce qui nous distingue</h2>
-
-  <div class="innovations-grid reveal reveal-delay-2">
-    <div class="innov-card">
-      <div class="innov-num">01</div>
-      <div class="innov-title">Analyse de Sol Multi-Points</div>
-      <div class="innov-desc">La parcelle est échantillonnée sur une grille de 30 m via iSDAsoil Africa, puis restituée en carte de chaleur. L'agriculteur voit quelles zones de son champ sont les plus pauvres, et sait où prélever le jour où une analyse de laboratoire est nécessaire.</div>
-      <span class="innov-tag">iSDAsoil API v2 · estimation · grille 30 m</span>
-    </div>
-    <div class="innov-card">
-      <div class="innov-num">02</div>
-      <div class="innov-title">Conçu pour les zones sans réseau</div>
-      <div class="innov-desc">Parcelle, fiches techniques, arrosage, diagnostic et suivi de production fonctionnent sans connexion internet. Le marché, la météo et l'analyse de sol se synchronisent dès que le réseau revient.</div>
-      <span class="innov-tag">Room DB + Sync</span>
-    </div>
-    <div class="innov-card">
-      <div class="innov-num">03</div>
-      <div class="innov-title">Portail Étudiant Rémunéré</div>
-      <div class="innov-desc">Un système qui rémunère les étudiants burkinabè pour partager leurs connaissances agricoles. Paiements automatiques via LigdiCash.</div>
-      <span class="innov-tag">LigdiCash · PDF Market</span>
-    </div>
-    <div class="innov-card">
-      <div class="innov-num">04</div>
-      <div class="innov-title">Système de Quota Femmes</div>
-      <div class="innov-desc">Module de gestion des ouvriers avec quota configurable pour l'autonomisation des femmes en agriculture - un levier social rarement outillé dans les applications agricoles.</div>
-      <span class="innov-tag">Autonomisation ♀</span>
-    </div>
-    <div class="innov-card">
-      <div class="innov-num">05</div>
-      <div class="innov-title">Marché avec Prix de Référence</div>
-      <div class="innov-desc">Le marché numérique calcule le prix moyen des offres en cours pour chaque culture, et l'affiche sur l'annonce - une référence pour négocier plutôt que subir le prix proposé.</div>
-      <span class="innov-tag">GPS · Prix équitable</span>
-    </div>
-    <div class="innov-card">
-      <div class="innov-num">06</div>
-      <div class="innov-title">Architecture Multi-Dashboard</div>
-      <div class="innov-desc">4 tableaux de bord distincts (Agriculteur, Étudiant, Admin, Institutionnel) offrant des vues adaptées à chaque niveau de la chaîne de valeur agricole.</div>
-      <span class="innov-tag">4 profils · Supabase RLS</span>
-    </div>
-    <div class="innov-card">
-      <div class="innov-num">07</div>
-      <div class="innov-title">L'Analyse Pilote les Recommandations</div>
-      <div class="innov-desc">Le pH, l'azote, le carbone et la texture estimés sur la parcelle corrigent en arrière-plan les doses de fumure organique, d'urée et de NPK, les volumes d'eau et l'estimation de rendement de chaque fiche technique.</div>
-      <span class="innov-tag">Fumure · Eau · Rendement</span>
-    </div>
-    <div class="innov-card">
-      <div class="innov-num">08</div>
-      <div class="innov-title">Parcelle Sans Cadastre</div>
-      <div class="innov-desc">Trois façons de délimiter un champ selon ce dont l'agriculteur dispose : le doigt sur l'image satellite, la marche autour du terrain avec le GPS, ou la saisie des coordonnées d'un titre foncier. Aucune ne demande de matériel.</div>
-      <span class="innov-tag">Doigt · GPS · Cadastre</span>
-    </div>
-  </div>
-</section>
-
-<!-- ── SUR LE TERRAIN (photos) ───────────────────────────────────────── -->
-<section id="terrain" class="section-dark padded">
-  <span class="section-tag reveal">- Sur le Terrain</span>
-  <h2 class="section-title reveal reveal-delay-1">Conçu au champ,<br>pas au bureau</h2>
-  <p class="section-intro reveal reveal-delay-2">
-    CultivaTech est éprouvé sur les parcelles de la Société Agrobusiness Wend-lakonta
-    avant d'arriver entre les mains des agriculteurs.
-  </p>
-
-  <div class="terrain-grid reveal reveal-delay-2">
-    <div class="photo" data-src="assets/terrain-1.jpg" data-file="assets/terrain-1.jpg">
-      <span class="terrain-cap">Parcelle pilote<small>Gombo et maïs - 2 850 m²</small></span>
-    </div>
-    <div class="photo" data-src="assets/terrain-2.jpg" data-file="assets/terrain-2.jpg">
-      <span class="terrain-cap">Traçage GPS<small>Marche autour du champ</small></span>
-    </div>
-    <div class="photo" data-src="assets/terrain-3.jpg" data-file="assets/terrain-3.jpg">
-      <span class="terrain-cap">Formation<small>Prise en main de l'application</small></span>
-    </div>
-    <div class="photo" data-src="assets/terrain-4.jpg" data-file="assets/terrain-4.jpg">
-      <span class="terrain-cap">Récolte<small>Suivi des rendements réels</small></span>
-    </div>
-    <div class="photo" data-src="assets/terrain-5.jpg" data-file="assets/terrain-5.jpg">
-      <span class="terrain-cap">Marché<small>Vente directe producteur-acheteur</small></span>
-    </div>
-  </div>
-</section>
-
-<!-- ── VISION ────────────────────────────────────────────────────────── -->
-<section id="vision" class="section-dark padded">
-  <div class="vision-split">
-    <div class="vision-text">
-      <span class="section-tag reveal">- Société Agrobusiness Wend-lakonta</span>
-      <h2 class="section-title reveal reveal-delay-1">Une entreprise révolutionnaire<br>au service du Burkina</h2>
-      <blockquote class="vision-quote reveal reveal-delay-2">
-        "Numériser l'agriculture burkinabè, c'est nourrir une nation entière avec les outils du 21ème siècle."
-      </blockquote>
-      <p class="vision-body reveal reveal-delay-3">
-        La Société Agrobusiness Wend-lakonta est l'entreprise derrière CultivaTech.
-        Notre mission : transformer l'agriculture du Burkina Faso grâce au numérique,
-        à la formation et à des outils adaptés aux réalités du terrain.
-        Nous croyons que chaque agriculteur burkinabè mérite les mêmes outils que ceux
-        disponibles dans les pays les plus avancés du monde.
-      </p>
-      <div class="photo vision-photo reveal reveal-delay-3" data-src="assets/equipe.jpg" data-file="assets/equipe.jpg"></div>
-      <div class="proof-band reveal reveal-delay-3">
-        <span class="proof-chip">Lauréat national · Prix Pierre Castel 2026</span>
-        <span class="proof-chip ghost">+9,61 % de rendement sur la parcelle pilote</span>
-        <span class="proof-chip ghost">Chiffre d'affaires 2025 en hausse de 20,6 %</span>
-      </div>
-    </div>
-    <div class="vision-pillars reveal reveal-delay-2">
-      <div class="vpillar">
-        <span class="vpillar-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3ECA7A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></span>
-        <div>
-          <div class="vpillar-title">Production Agricole Moderne</div>
-          <div class="vpillar-desc">Accompagnement des exploitations burkinabè avec des pratiques agricoles durables et des intrants de qualité.</div>
-        </div>
-      </div>
-      <div class="vpillar">
-        <span class="vpillar-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3ECA7A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span>
-        <div>
-          <div class="vpillar-title">Développement Numérique</div>
-          <div class="vpillar-desc">CultivaTech comme moteur de la transformation numérique agricole - de la parcelle au marché.</div>
-        </div>
-      </div>
-      <div class="vpillar">
-        <span class="vpillar-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3ECA7A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M21.4 10.9a1 1 0 0 0 0-1.8L12.8 5.2a2 2 0 0 0-1.6 0L2.6 9.1a1 1 0 0 0 0 1.8l8.6 3.9a2 2 0 0 0 1.6 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span>
-        <div>
-          <div class="vpillar-title">Formation & Transfert de Savoir</div>
-          <div class="vpillar-desc">Formation des agriculteurs, des étudiants et des acteurs de la chaîne à travers le portail CultivaTech.</div>
-        </div>
-      </div>
-      <div class="vpillar">
-        <span class="vpillar-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3ECA7A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><circle cx="12" cy="7" r="4"/><path d="M12 11v10"/><path d="M9 18h6"/></svg></span>
-        <div>
-          <div class="vpillar-title">Autonomisation des Femmes</div>
-          <div class="vpillar-desc">Système de quota intégré pour garantir la participation et la rémunération équitable des femmes dans l'agriculture.</div>
-        </div>
-      </div>
-      <div class="vpillar">
-        <span class="vpillar-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3ECA7A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
-        <div>
-          <div class="vpillar-title">Vision Panafricaine</div>
-          <div class="vpillar-desc">Un modèle conçu pour le Burkina Faso, extensible à l'ensemble de l'Afrique de l'Ouest subsaharienne.</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ── DOWNLOAD ──────────────────────────────────────────────────────── -->
-<section id="download">
-  <span class="section-tag reveal" style="display:block;text-align:center;">- Téléchargement</span>
-  <h2 class="section-title reveal reveal-delay-1">
-    Rejoindre la phase pilote<br><em style="font-style:italic;color:var(--gold);">CultivaTech</em>
-  </h2>
-  <p class="download-sub reveal reveal-delay-2">
-    Application Android - Disponible en téléchargement direct.<br>
-    Aucun abonnement requis pendant la phase pilote.
-  </p>
-  <div class="download-actions reveal reveal-delay-3">
-    <!-- Adresse permanente : /latest/ suit toujours la dernière release publiée.
-         Tant que le fichier s'appelle CultivaTech.apk, ce lien ne change plus -
-         les QR codes déjà imprimés restent valables à chaque nouvelle version.
-         Google Drive a été abandonné : il exigeait un compte Google, ce qui
-         bloquait tout téléphone non configuré ou prêté. -->
-    <a href="https://github.com/cultivatech-bf/cultivatech/releases/latest/download/CultivaTech.apk" class="btn-download">
-      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#0D0E22" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg> Télécharger l'APK Android
-    </a>
-    <a href="https://wa.me/22670417001" class="btn-whatsapp" target="_blank">
-      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg> Nous contacter sur WhatsApp
-    </a>
-  </div>
-  <p class="download-note reveal reveal-delay-4">
-    Android 8.0+ requis · Gratuit pendant la phase pilote · Activez "Sources inconnues" pour l'installation
-  </p>
-</section>
-
-<!-- ── FOOTER ─────────────────────────────────────────────────────────── -->
 <footer>
-  <div>
-    <div class="footer-logo">Cultiva<span>Tech</span></div>
-    <div class="footer-tagline" style="margin-top:0.4rem;">Société Agrobusiness Wend-lakonta · Burkina Faso · 2026</div>
-    <div class="footer-contact">
-      <a href="mailto:contact@cultivatech.africa">contact@cultivatech.africa</a>
-    </div>
-  </div>
-  <div class="footer-links">
-    <a href="#app">Application</a>
-    <a href="#modules">Modules</a>
-    <a href="#dashboards">Dashboards</a>
-    <a href="#download">Télécharger</a>
+  <div class="large">
+    <span>CultivaTech, SAW-SARL, Burkina Faso</span>
+    <a href="confidentialite.html">Confidentialité</a>
+    <a href="mailto:contact@cultivatech.africa">contact@cultivatech.africa</a>
   </div>
 </footer>
 
-<!-- ── SCRIPTS ──────────────────────────────────────────────────────── -->
 <script>
-  // ── EMPLACEMENTS PHOTO ──────────────────────────────────────────────
-  // Chaque .photo[data-src] tente de charger son image. Si le fichier n'a pas
-  // encore été déposé dans assets/, la tuile garde son dégradé de repli et
-  // affiche le nom du fichier attendu - le site reste présentable.
-  (function () {
-    document.querySelectorAll('.photo[data-src]').forEach(function (el) {
-      const src = el.getAttribute('data-src');
-      const img = new Image();
-      img.onload = function () {
-        el.style.backgroundImage = "url('" + src + "')";
-        el.classList.add('has-image');
-      };
-      img.src = src;
+// Chiffres réels du pilote. Sans réponse du serveur, ceux du HTML restent.
+fetch('https://vyqhzagajlbosikzfnit.supabase.co/functions/v1/stats-publiques')
+  .then(function(r){return r.ok?r.json():Promise.reject(r.status)})
+  .then(function(s){
+    document.querySelectorAll('[data-stat]').forEach(function(e){
+      var v=s[e.dataset.stat];
+      if(typeof v==='number'&&v>0)e.textContent=v.toLocaleString('fr-FR');
     });
-  })();
-</script>
-<script>
-  // ── STAT « Utilisateurs de l'application » ───────────────────────────
-  // Valeur statique : la base d'utilisateurs de l'application issue des
-  // formations et partenariats SAW-SARL.
-  // NB : le comptage live via la clé anon n'est plus possible - la table
-  // `users` est désormais protégée par RLS (sécurité). Le chiffre affiché
-  // reflète la base réelle, plus pertinente pour la communication.
-  (function () {
-    const el = document.getElementById('install-count');
-    if (!el) return;
-    const target = 1700;
-    let current = 0;
-    const step = Math.max(1, Math.floor(target / 40));
-    const timer = setInterval(() => {
-      current = Math.min(current + step, target);
-      el.textContent = current.toLocaleString('fr-FR') + '+';
-      if (current >= target) clearInterval(timer);
-    }, 35);
-  })();
-
-  // ── COMPTEURS LIVE DEPUIS LA BASE ───────────────────────────────────
-  // Les chiffres d'usage sont lus sur le serveur plutôt qu'écrits en dur :
-  // un chiffre recopié à la main vieillit en silence et finit par
-  // contredire le deck. La fonction `stats-publiques` ne renvoie que des
-  // agrégats - la table `users` reste fermée à la clé publique.
-  //
-  // Les valeurs du HTML servent de repli. Si le réseau ou la fonction
-  // manque, le visiteur voit le dernier chiffre connu, jamais un tiret :
-  // un site qui affiche « - » devant un partenaire coûte plus cher qu'un
-  // chiffre d'avant-hier.
-  (function () {
-    const cibles = document.querySelectorAll('[data-stat]');
-    if (!cibles.length) return;
-
-    fetch('https://vyqhzagajlbosikzfnit.supabase.co/functions/v1/stats-publiques',
-          { cache: 'no-store' })
-      .then(r => r.ok ? r.json() : Promise.reject(r.status))
-      .then(stats => {
-        cibles.forEach(el => {
-          const v = stats[el.dataset.stat];
-          // On n'écrase le repli que si la valeur est exploitable. Un zéro
-          // renvoyé par une requête en échec ne doit pas effacer un vrai
-          // chiffre.
-          if (typeof v === 'number' && v > 0) {
-            el.textContent = v.toLocaleString('fr-FR');
-          }
-        });
-      })
-      .catch(() => { /* le repli du HTML reste affiché */ });
-  })();
-
-  // ── CANVAS HERO ANIMATION (particules / champ agricole) ────────────
-  (function () {
-    const canvas = document.getElementById('heroCanvas');
-    const ctx    = canvas.getContext('2d');
-    let W, H, particles;
-
-    function resize() {
-      W = canvas.width  = canvas.offsetWidth;
-      H = canvas.height = canvas.offsetHeight;
-      initParticles();
-    }
-
-    function initParticles() {
-      particles = Array.from({ length: 90 }, () => ({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        r: Math.random() * 1.6 + 0.4,
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: (Math.random() - 0.5) * 0.28,
-        gold: Math.random() < 0.22,
-        alpha: Math.random() * 0.5 + 0.15,
-      }));
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
-
-      // Connections between nearby particles
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 100) {
-            ctx.beginPath();
-            ctx.strokeStyle = `rgba(44,95,45,${(1 - dist / 100) * 0.25})`;
-            ctx.lineWidth = 0.5;
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.stroke();
-          }
-        }
-      }
-
-      // Particles
-      for (const p of particles) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.gold
-          ? `rgba(245,166,35,${p.alpha})`
-          : `rgba(61,122,62,${p.alpha})`;
-        ctx.fill();
-
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0) p.x = W;
-        if (p.x > W) p.x = 0;
-        if (p.y < 0) p.y = H;
-        if (p.y > H) p.y = 0;
-      }
-
-      requestAnimationFrame(draw);
-    }
-
-    window.addEventListener('resize', resize);
-    resize();
-    draw();
-  })();
-
-  // ── SCROLL REVEAL ───────────────────────────────────────────────────
-  (function () {
-    const els = document.querySelectorAll('.reveal');
-    const observer = new IntersectionObserver(
-      entries => entries.forEach(e => {
-        if (e.isIntersecting) {
-          e.target.classList.add('visible');
-          observer.unobserve(e.target);
-        }
-      }),
-      { threshold: 0.12 }
-    );
-    els.forEach(el => observer.observe(el));
-  })();
-
-  // ── NAVBAR BACKGROUND ON SCROLL ─────────────────────────────────────
-  (function () {
-    const nav = document.querySelector('nav');
-    window.addEventListener('scroll', () => {
-      nav.style.background = window.scrollY > 60
-        ? 'rgba(12,31,14,0.97)'
-        : 'rgba(12,31,14,0.82)';
-    }, { passive: true });
-  })();
+    var d=new Date(s.maj);
+    if(!isNaN(d))document.getElementById('maj').textContent=' le '+d.toLocaleDateString('fr-FR');
+  }).catch(function(){});
 </script>
 </body>
 </html>
